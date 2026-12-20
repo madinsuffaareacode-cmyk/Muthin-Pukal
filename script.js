@@ -414,8 +414,8 @@ function saveSongPDF(card) {
     const safeTitle = escapeHTML(title);
     const safeLyrics = escapeHTML(lyrics);
 
-    // logo.webp must be in the same folder as index.html
-    const logoURL = new URL("logo.webp", window.location.href).href;
+    // logo.png must be in the same folder as index.html
+    const logoURL = new URL("logo.png", window.location.href).href;
 
     pdfWindow.document.open();
 
@@ -658,7 +658,7 @@ function saveSongPDF(card) {
                         button.disabled = false;
                         button.textContent = "Save / Download PDF";
                         status.textContent =
-                            "Preview ready. Please check logo.webp is uploaded beside index.html.";
+                            "Preview ready. Please check logo.png is uploaded beside index.html.";
                     }
                 });
 
