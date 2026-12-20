@@ -329,22 +329,17 @@ function escapeHTML(text) {
 // SAVE SONG AS PREMIUM PDF
 // =====================================
 
+
 function saveSongPDF(card) {
-    const title =
-        card.querySelector("h3")?.innerText?.trim() || "Song";
+    const title = card.querySelector("h3")?.innerText?.trim() || "Song";
 
     const languages = ["malayalam", "kannada", "arabic", "urdu"];
 
-    const visibleLyrics = [
-        ...card.querySelectorAll(".lyrics-content")
-    ].find(item => {
+    const visibleLyrics = [...card.querySelectorAll(".lyrics-content")].find(item => {
         const style = window.getComputedStyle(item);
-
-        return (
-            style.display !== "none" &&
-            style.visibility !== "hidden" &&
-            item.getClientRects().length > 0
-        );
+        return style.display !== "none" &&
+               style.visibility !== "hidden" &&
+               item.getClientRects().length > 0;
     });
 
     if (!visibleLyrics) {
@@ -378,33 +373,29 @@ function saveSongPDF(card) {
     const settings = {
         malayalam: {
             family: "'Anek Malayalam', sans-serif",
-            size: "23px",
-            line: "2.1",
-            direction: "ltr",
+            size: "21px",
+            line: "2",
             label: "Malayalam",
             lang: "ml"
         },
         kannada: {
             family: "'Noto Sans Kannada', sans-serif",
-            size: "22px",
-            line: "2.1",
-            direction: "ltr",
+            size: "21px",
+            line: "2",
             label: "Kannada",
             lang: "kn"
         },
         arabic: {
             family: "'Amiri', serif",
-            size: "30px",
-            line: "2.4",
-            direction: "rtl",
+            size: "27px",
+            line: "2.2",
             label: "Arabic",
             lang: "ar"
         },
         urdu: {
             family: "'Noto Nastaliq Urdu', serif",
-            size: "28px",
-            line: "2.7",
-            direction: "rtl",
+            size: "25px",
+            line: "2.5",
             label: "Urdu",
             lang: "ur"
         }
@@ -413,261 +404,238 @@ function saveSongPDF(card) {
     const font = settings[language];
     const safeTitle = escapeHTML(title);
     const safeLyrics = escapeHTML(lyrics);
-
-    // logo.png must be in the same folder as index.html
     const logoURL = new URL("logo.png", window.location.href).href;
 
     pdfWindow.document.open();
 
     pdfWindow.document.write(`
-        <!DOCTYPE html>
-        <html lang="${font.lang}">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>${safeTitle} - Muthin Pukal</title>
+<!DOCTYPE html>
+<html lang="${font.lang}">
+<head>
+    <meta charset="UTF-8">
+    <title>${safeTitle} - Muthin Pukal</title>
 
-            <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 
-            <style>
-                * {
-                    box-sizing: border-box;
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 15mm 18mm 38mm 18mm;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: white;
+        }
+
+        body {
+            color: #173e2e;
+            font-family: ${font.family};
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 14px;
+            text-align: center;
+            background: #062c22;
+        }
+
+        .toolbar button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #e4c477, #b38b3d);
+            color: #08271d;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .status {
+            color: white;
+            font: 13px Arial, sans-serif;
+            margin-top: 8px;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .pdf-header {
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #c5a45d;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            font-family: 'Anek Malayalam', sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #987b3e;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #07513b;
+            font-family: 'Anek Malayalam', sans-serif;
+            font-size: 27px;
+            margin: 0;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .language-label {
+            font: 12px Arial, sans-serif;
+            color: #987b3e;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .arabic-subtitle {
+            font-family: 'Amiri', serif;
+            font-size: 22px;
+            color: #a18343;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .lyrics {
+            color: #173e2e;
+            font-family: ${font.family};
+            font-size: ${font.size};
+            line-height: ${font.line};
+
+            direction: ltr;
+            text-align: center !important;
+
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: normal;
+
+            width: 100%;
+            margin: 20px auto 0;
+            padding: 0 5px;
+        }
+
+        .pdf-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 25mm;
+        }
+
+        .pdf-footer img {
+            display: block;
+            width: 22mm;
+            height: 22mm;
+            object-fit: contain;
+        }
+
+        @media print {
+            .toolbar {
+                display: none !important;
+            }
+
+            .pdf-footer {
+                position: fixed;
+                bottom: -32mm;
+                left: 0;
+                width: 100%;
+                height: 25mm;
+                background: white;
+                z-index: 999;
+                break-inside: avoid;
+            }
+
+            .pdf-footer img {
+                width: 22mm;
+                height: 22mm;
+            }
+
+            .lyrics {
+                text-align: center !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="toolbar">
+        <button id="saveButton" disabled>Loading...</button>
+        <div class="status" id="status">Preparing PDF...</div>
+    </div>
+
+    <div class="content">
+        <header class="pdf-header">
+            <div class="brand">MUTHIN PUKAL</div>
+            <h1>${safeTitle}</h1>
+            <div class="language-label">${font.label} Lyrics</div>
+            <div class="arabic-subtitle">مَدْحُ خَيْرِ الْأَنَامِ</div>
+        </header>
+
+        <main>
+            <div class="lyrics">${safeLyrics}</div>
+        </main>
+    </div>
+
+    <footer class="pdf-footer">
+        <img src="${logoURL}" alt="Muthin Pukal Logo">
+    </footer>
+
+    <script>
+        const button = document.getElementById("saveButton");
+        const status = document.getElementById("status");
+        const logo = document.querySelector(".pdf-footer img");
+
+        async function preparePDF() {
+            try {
+                await document.fonts.ready;
+
+                if (!logo.complete) {
+                    await new Promise((resolve, reject) => {
+                        logo.onload = resolve;
+                        logo.onerror = reject;
+                    });
                 }
 
-                @page {
-                    size: A4;
-                    margin: 18mm 18mm 42mm 18mm;
+                if (!logo.naturalWidth) {
+                    throw new Error("Logo not found");
                 }
 
-                html, body {
-                    margin: 0;
-                    padding: 0;
-                    background: #fff;
-                }
+                button.disabled = false;
+                button.textContent = "Save / Download PDF";
+                status.textContent = "PDF is ready!";
+            } catch (error) {
+                console.error(error);
+                button.disabled = false;
+                button.textContent = "Save / Download PDF";
+                status.textContent = "Logo loading failed. Check logo.png.";
+            }
+        }
 
-                body {
-                    color: #173e2e;
-                    font-family: ${font.family};
-                    -webkit-print-color-adjust: exact;
-                    print-color-adjust: exact;
-                }
+        button.addEventListener("click", function() {
+            window.print();
+        });
 
-                .toolbar {
-                    position: sticky;
-                    top: 0;
-                    z-index: 10;
-                    padding: 14px;
-                    text-align: center;
-                    background: #062c22;
-                    border-bottom: 2px solid #d6b568;
-                }
+        preparePDF();
+    <\/script>
 
-                .toolbar button {
-                    padding: 12px 25px;
-                    border: none;
-                    border-radius: 25px;
-                    background: linear-gradient(135deg, #e4c477, #b38b3d);
-                    color: #08271d;
-                    font-size: 15px;
-                    font-weight: 700;
-                    cursor: pointer;
-                }
-
-                .toolbar button:disabled {
-                    opacity: .5;
-                    cursor: wait;
-                }
-
-                .status {
-                    color: #fff4dc;
-                    font: 13px Arial, sans-serif;
-                    margin-top: 8px;
-                }
-
-                .watermark {
-                    position: fixed;
-                    top: 42%;
-                    left: 0;
-                    width: 100%;
-                    text-align: center;
-                    font-family: 'Anek Malayalam', sans-serif;
-                    font-size: 65px;
-                    font-weight: 700;
-                    color: #b99a4b;
-                    opacity: .11;
-                    transform: rotate(-30deg);
-                    white-space: nowrap;
-                    pointer-events: none;
-                    z-index: 0;
-                }
-
-                .content {
-                    position: relative;
-                    z-index: 1;
-                }
-
-                .pdf-header {
-                    text-align: center;
-                    padding-bottom: 18px;
-                    border-bottom: 2px solid #c5a45d;
-                    margin-bottom: 30px;
-                }
-
-                .brand {
-                    font-family: 'Anek Malayalam', sans-serif;
-                    font-size: 16px;
-                    font-weight: 700;
-                    letter-spacing: 2px;
-                    color: #987b3e;
-                    margin-bottom: 12px;
-                }
-
-                h1 {
-                    color: #07513b;
-                    font-family: 'Anek Malayalam', sans-serif;
-                    font-size: 30px;
-                    margin: 0;
-                    line-height: 1.7;
-                }
-
-                .language-label {
-                    font: 12px Arial, sans-serif;
-                    color: #987b3e;
-                    margin-top: 8px;
-                }
-
-                .arabic-subtitle {
-                    font-family: 'Amiri', serif;
-                    font-size: 22px;
-                    color: #a18343;
-                    margin-top: 8px;
-                }
-
-                .lyrics {
-                    color: #173e2e;
-                    font-family: ${font.family};
-                    font-size: ${font.size};
-                    line-height: ${font.line};
-                    direction: ${font.direction};
-                    text-align: center;
-                    white-space: pre-wrap;
-                    overflow-wrap: anywhere;
-                    word-break: normal;
-                    margin-top: 25px;
-                }
-
-                .pdf-footer {
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    width: 100%;
-                    margin-top: 40px;
-                    min-height: 30mm;
-                }
-
-                .pdf-footer img {
-                    display: block;
-                    width: 30mm;
-                    height: 30mm;
-                    object-fit: contain;
-                }
-
-                @media print {
-                    .toolbar {
-                        display: none !important;
-                    }
-
-                    .pdf-footer {
-                        position: fixed;
-                        bottom: 5mm;
-                        left: 0;
-                        width: 100%;
-                        height: 30mm;
-                        min-height: 0;
-                        margin: 0;
-                        background: #fff;
-                        z-index: 999;
-                        break-inside: avoid;
-                    }
-
-                    .pdf-footer img {
-                        width: 30mm;
-                        height: 30mm;
-                    }
-                }
-            </style>
-        </head>
-
-        <body>
-            <div class="toolbar">
-                <button id="saveButton" disabled>
-                    Loading Fonts and Logo...
-                </button>
-
-                <div class="status" id="status">
-                    Preparing ${font.label} preview...
-                </div>
-            </div>
-
-            <div class="watermark">ಮುತ್ತಿನ್ ಪുകൾ</div>
-
-            <div class="content">
-                <header class="pdf-header">
-                    <div class="brand">MUTHIN PUKAL</div>
-                    <h1>${safeTitle}</h1>
-                    <div class="language-label">${font.label} Lyrics</div>
-                    <div class="arabic-subtitle">
-                        مَدْحُ خَيْرِ الْأَنَامِ
-                    </div>
-                </header>
-
-                <main>
-                    <div class="lyrics">${safeLyrics}</div>
-                </main>
-            </div>
-
-            <footer class="pdf-footer">
-                <img src="${logoURL}" alt="Muthin Pukal Logo">
-            </footer>
-
-            <script>
-                window.addEventListener("load", async function() {
-                    const button = document.getElementById("saveButton");
-                    const status = document.getElementById("status");
-                    const logo = document.querySelector(".pdf-footer img");
-
-                    try {
-                        await document.fonts.ready;
-
-                        if (logo && !logo.complete) {
-                            await new Promise((resolve, reject) => {
-                                logo.onload = resolve;
-                                logo.onerror = reject;
-                            });
-                        }
-
-                        if (logo && logo.naturalWidth === 0) {
-                            throw new Error("Logo could not be loaded.");
-                        }
-
-                        button.disabled = false;
-                        button.textContent = "Save / Download PDF";
-                        status.textContent = "Your ${font.label} preview is ready.";
-                    } catch (error) {
-                        console.error("PDF asset loading issue:", error);
-                        button.disabled = false;
-                        button.textContent = "Save / Download PDF";
-                        status.textContent =
-                            "Preview ready. Please check logo.png is uploaded beside index.html.";
-                    }
-                });
-
-                document.getElementById("saveButton").addEventListener("click", function() {
-                    window.print();
-                });
-            <\/script>
-        </body>
-        </html>
+</body>
+</html>
     `);
 
     pdfWindow.document.close();
