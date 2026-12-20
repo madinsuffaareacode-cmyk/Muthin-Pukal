@@ -81,7 +81,6 @@ function addSongActions(card) {
     const toolbar = document.createElement("div");
     toolbar.className = "mp-song-actions";
 
-    // Favourite
     const favouriteButton = document.createElement("button");
     favouriteButton.className = "mp-action-btn mp-favourite-btn";
 
@@ -92,7 +91,6 @@ function addSongActions(card) {
     toolbar.appendChild(favouriteButton);
     updateFavouriteIcon(card);
 
-    // Save PDF
     const pdfButton = document.createElement("button");
     pdfButton.className = "mp-action-btn";
     pdfButton.innerHTML =
@@ -104,7 +102,6 @@ function addSongActions(card) {
 
     toolbar.appendChild(pdfButton);
 
-    // Share
     const shareButton = document.createElement("button");
     shareButton.className = "mp-action-btn";
     shareButton.innerHTML =
@@ -116,7 +113,6 @@ function addSongActions(card) {
 
     toolbar.appendChild(shareButton);
 
-    // Copy Lyrics
     const copyButton = document.createElement("button");
     copyButton.className = "mp-action-btn";
     copyButton.innerHTML =
@@ -315,7 +311,7 @@ async function copyLyrics(button) {
 
 
 // =====================================
-// SAVE SONG AS PREMIUM PDF
+// HTML ESCAPING
 // =====================================
 
 function escapeHTML(text) {
@@ -329,6 +325,9 @@ function escapeHTML(text) {
 }
 
 
+// =====================================
+// SAVE SONG AS PREMIUM PDF
+// =====================================
 
 function saveSongPDF(card) {
     const title =
@@ -369,7 +368,6 @@ function saveSongPDF(card) {
         return;
     }
 
-    // Open preview window first
     const pdfWindow = window.open("", "_blank");
 
     if (!pdfWindow) {
@@ -383,7 +381,6 @@ function saveSongPDF(card) {
             size: "23px",
             line: "2.1",
             direction: "ltr",
-            align: "left",
             label: "Malayalam",
             lang: "ml"
         },
@@ -392,7 +389,6 @@ function saveSongPDF(card) {
             size: "22px",
             line: "2.1",
             direction: "ltr",
-            align: "left",
             label: "Kannada",
             lang: "kn"
         },
@@ -401,7 +397,6 @@ function saveSongPDF(card) {
             size: "30px",
             line: "2.4",
             direction: "rtl",
-            align: "right",
             label: "Arabic",
             lang: "ar"
         },
@@ -410,16 +405,17 @@ function saveSongPDF(card) {
             size: "28px",
             line: "2.7",
             direction: "rtl",
-            align: "right",
             label: "Urdu",
             lang: "ur"
         }
     };
 
     const font = settings[language];
-
     const safeTitle = escapeHTML(title);
     const safeLyrics = escapeHTML(lyrics);
+
+    // logo.webp must be in the same folder as index.html
+    const logoURL = new URL("logo.webp", window.location.href).href;
 
     pdfWindow.document.open();
 
@@ -429,8 +425,6 @@ function saveSongPDF(card) {
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <meta name="referrer" content="strict-origin-when-cross-origin">
-
             <title>${safeTitle} - Muthin Pukal</title>
 
             <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
@@ -442,7 +436,7 @@ function saveSongPDF(card) {
 
                 @page {
                     size: A4;
-                    margin: 18mm;
+                    margin: 18mm 18mm 42mm 18mm;
                 }
 
                 html, body {
@@ -555,34 +549,50 @@ function saveSongPDF(card) {
                     font-size: ${font.size};
                     line-height: ${font.line};
                     direction: ${font.direction};
-                    text-align: ${font.align};
+                    text-align: center;
                     white-space: pre-wrap;
                     overflow-wrap: anywhere;
                     word-break: normal;
                     margin-top: 25px;
                 }
 
-                .footer {
-                    margin-top: 45px;
-                    padding-top: 15px;
-                    border-top: 1px solid #d4af37;
-                    text-align: center;
-                    color: #987b3e;
-                    font-family: 'Anek Malayalam', sans-serif;
-                    font-size: 13px;
-                    line-height: 2;
+                .pdf-footer {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    width: 100%;
+                    margin-top: 40px;
+                    min-height: 30mm;
                 }
 
-                .footer-brand {
-                    font-size: 16px;
-                    font-weight: 700;
-                    letter-spacing: 2px;
-                    color: #07513b;
+                .pdf-footer img {
+                    display: block;
+                    width: 30mm;
+                    height: 30mm;
+                    object-fit: contain;
                 }
 
                 @media print {
                     .toolbar {
                         display: none !important;
+                    }
+
+                    .pdf-footer {
+                        position: fixed;
+                        bottom: 5mm;
+                        left: 0;
+                        width: 100%;
+                        height: 30mm;
+                        min-height: 0;
+                        margin: 0;
+                        background: #fff;
+                        z-index: 999;
+                        break-inside: avoid;
+                    }
+
+                    .pdf-footer img {
+                        width: 30mm;
+                        height: 30mm;
                     }
                 }
             </style>
@@ -591,7 +601,7 @@ function saveSongPDF(card) {
         <body>
             <div class="toolbar">
                 <button id="saveButton" disabled>
-                    Loading Fonts...
+                    Loading Fonts and Logo...
                 </button>
 
                 <div class="status" id="status">
@@ -599,7 +609,7 @@ function saveSongPDF(card) {
                 </div>
             </div>
 
-            <div class="watermark">മുത്തിൻ പുകൾ</div>
+            <div class="watermark">ಮುತ್ತಿನ್ ಪുകൾ</div>
 
             <div class="content">
                 <header class="pdf-header">
@@ -614,29 +624,42 @@ function saveSongPDF(card) {
                 <main>
                     <div class="lyrics">${safeLyrics}</div>
                 </main>
-
-                <footer class="footer">
-                    <div class="footer-brand">മുത്തിൻ പുകൾ</div>
-                    Knowledge • Faith • Guidance
-                    <br>
-                    https://muthin-pukal.vercel.app/
-                </footer>
             </div>
+
+            <footer class="pdf-footer">
+                <img src="${logoURL}" alt="Muthin Pukal Logo">
+            </footer>
 
             <script>
                 window.addEventListener("load", async function() {
                     const button = document.getElementById("saveButton");
                     const status = document.getElementById("status");
+                    const logo = document.querySelector(".pdf-footer img");
 
                     try {
                         await document.fonts.ready;
-                    } catch (error) {
-                        console.log("Font loading issue", error);
-                    }
 
-                    button.disabled = false;
-                    button.textContent = "Save / Download PDF";
-                    status.textContent = "Your ${font.label} preview is ready.";
+                        if (logo && !logo.complete) {
+                            await new Promise((resolve, reject) => {
+                                logo.onload = resolve;
+                                logo.onerror = reject;
+                            });
+                        }
+
+                        if (logo && logo.naturalWidth === 0) {
+                            throw new Error("Logo could not be loaded.");
+                        }
+
+                        button.disabled = false;
+                        button.textContent = "Save / Download PDF";
+                        status.textContent = "Your ${font.label} preview is ready.";
+                    } catch (error) {
+                        console.error("PDF asset loading issue:", error);
+                        button.disabled = false;
+                        button.textContent = "Save / Download PDF";
+                        status.textContent =
+                            "Preview ready. Please check logo.webp is uploaded beside index.html.";
+                    }
                 });
 
                 document.getElementById("saveButton").addEventListener("click", function() {
@@ -649,7 +672,6 @@ function saveSongPDF(card) {
 
     pdfWindow.document.close();
 }
-
 
 
 // =====================================
@@ -759,7 +781,6 @@ function convertToKannada(button) {
 // =====================================
 
 function setupMuthinPukal() {
-
     enhanceSongCards();
     setupFavouriteFilter();
 
@@ -772,7 +793,6 @@ function setupMuthinPukal() {
     const songList = document.getElementById("song-list");
 
     if (songList) {
-
         const observer = new MutationObserver(() => {
             enhanceSongCards();
             searchSongs();
@@ -782,21 +802,13 @@ function setupMuthinPukal() {
             childList: true,
             subtree: true
         });
-
     }
 }
 
 if (document.readyState === "loading") {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        setupMuthinPukal
-    );
-
+    document.addEventListener("DOMContentLoaded", setupMuthinPukal);
 } else {
-
     setupMuthinPukal();
-
 }
 
 
@@ -805,27 +817,19 @@ if (document.readyState === "loading") {
 // =====================================
 
 function hideMPSplash() {
-
     const splash = document.getElementById("splash");
 
     if (splash) {
-
         setTimeout(() => {
             splash.classList.add("hide");
         }, 800);
-
     }
-
 }
 
 if (document.readyState === "complete") {
-
     hideMPSplash();
-
 } else {
-
     window.addEventListener("load", hideMPSplash);
-
 }
 
 // Fallback
